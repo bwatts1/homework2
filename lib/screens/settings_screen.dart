@@ -29,19 +29,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _loadUserData();
   }
 
-  Future<void> _loadUserData() async {
+    Future<void> _loadUserData() async {
     final User? user = auth.currentUser;
     if (user == null) return;
 
     final snapshot = await db.collection('users').doc(user.uid).get();
     if (snapshot.exists) {
-      firstController.text = snapshot['first_name'] ?? '';
-      lastController.text = snapshot['last_name'] ?? '';
-      dobController.text = snapshot['dob'] ?? '';
+      final data = snapshot.data() as Map<String, dynamic>?;
+
+      firstController.text = data?['first_name'] ?? '';
+      lastController.text = data?['last_name'] ?? '';
+      dobController.text = data?['dob'] ?? '';
     }
 
     setState(() => loading = false);
   }
+
 
   Future<void> _savePersonalInfo() async {
     final User? user = auth.currentUser;
